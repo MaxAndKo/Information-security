@@ -22,6 +22,31 @@ def add_32bit_binary(bin_str1: str, bin_str2: str) -> str:
 
     return f"{total_32bit:032b}"
 
+def cyclic_shift(bin_str: str, shifts_str: str, direction: str) -> str:
+    # 1. Валидация и перевод количества сдвигов в число
+    try:
+        shifts = int(shifts_str)
+    except ValueError:
+        raise ValueError(f"Количество сдвигов должно быть числом, а не '{shifts_str}'")
+
+    # 2. Если строка пустая, сдвигать нечего
+    if not bin_str:
+        return bin_str
+
+    # 3. Валидация направления
+    if direction not in ('<', '>'):
+        raise ValueError("Направление должно быть строго '<' (влево) или '>' (вправо)")
+
+    # 4. Оптимизация количества сдвигов (убираем лишние полные круги)
+    length = len(bin_str)
+    shifts = shifts % length
+
+    # 5. Логика сдвига
+    if direction == '<':
+        return bin_str[shifts:] + bin_str[:shifts]
+    else:
+        return bin_str[length - shifts:] + bin_str[:length - shifts]
+
 while True:
     # 1. Вывод меню на экран
     print("\n--- ГЛАВНОЕ МЕНЮ ---")
@@ -47,6 +72,10 @@ while True:
         print("Результат сложения по модулю 2^(32): " + add_32bit_binary(num1, num2))
     elif choice == "3":
         print("Вы успешно выбрали пункт: Циклический сдвиг")
+        num = input("Введите число, которое будем сдвигать: ")
+        count = input("Введите количество сдвигов: ")
+        direction = input("Введите направление сдвига (< или >): ")
+        print("Результат циклического сдвига: " + cyclic_shift(num, count, direction))
     elif choice == "4":
         print("Вы успешно выбрали пункт: Табличные подстановки")
     elif choice == "5":
