@@ -1,3 +1,12 @@
+def xor_binary_strings(str1: str, str2: str) -> str:
+    max_len = max(len(str1), len(str2))
+
+    num1 = int(str1, 2)
+    num2 = int(str2, 2)
+    result_num = num1 ^ num2
+
+    return f"{result_num:0{max_len}b}"
+
 while True:
     # 1. Вывод меню на экран
     print("\n--- ГЛАВНОЕ МЕНЮ ---")
@@ -13,6 +22,9 @@ while True:
     # 3. Обработка выбора
     if choice == "1":
         print("Вы успешно выбрали пункт: Сложение по модулю 2")
+        num1 = input("Введите 1 число: ")
+        num2 = input("Введите 2 число: ")
+        print("Результат сложения по модулю 2: " + xor_binary_strings(num1, num2))
     elif choice == "2":
         print("Вы успешно выбрали пункт: Сложение по модулю 2^(32)")
     elif choice == "3":
@@ -24,4 +36,3 @@ while True:
         break
     else:
         print("Ошибка! Пожалуйста, введите число от 1 до 5.")
-
