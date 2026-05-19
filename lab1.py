@@ -47,6 +47,59 @@ def cyclic_shift(bin_str: str, shifts_str: str, direction: str) -> str:
     else:
         return bin_str[length - shifts:] + bin_str[:length - shifts]
 
+def table_substitution_from_string(bin_str: str, s_box_str: str) -> str:
+    # 1. Если на вход пришла пустая строка числа, возвращаем её
+    if not bin_str:
+        return bin_str
+
+    # 2. ПАРСИНГ СТРОКИ МАПЫ В СЛОВАРЬ
+    s_box = {}
+    if s_box_str.strip():  # Проверяем, что строка мапы не пустая
+        # Разделяем пары по пробелам
+        pairs = s_box_str.split()
+        for pair in pairs:
+            if ':' not in pair:
+                raise ValueError(f"Неверный формат пары: '{pair}'. Должно быть 'ключ:значение'")
+
+            key, value = pair.split(':', 1)
+            s_box[key.strip()] = value.strip()
+
+    # 3. ВАЛИДАЦИЯ: Число состоит только из '0' и '1'
+    if not set(bin_str).issubset({'0', '1'}):
+        raise ValueError("Входное число должно состоять только из '0' и '1'")
+
+    # 4. ВАЛИДАЦИЯ СЛОВАРЯ
+    if not s_box:
+        raise ValueError("Словарь подстановок не может быть пустым или некорректным")
+
+    keys_list = list(s_box.keys())
+    block_len = len(keys_list[0])
+
+    for key in keys_list:
+        if len(key) != block_len:
+            raise ValueError("Все ключи в мапе должны быть одинаковой длины")
+        if not set(key).issubset({'0', '1'}):
+            raise ValueError("Ключи в словаре должны состоять только из '0' и '1'")
+
+    if block_len > len(bin_str):
+        raise ValueError("Длина ключа не может быть больше длины входного числа")
+
+    if len(bin_str) % block_len != 0:
+        raise ValueError(f"Длина числа ({len(bin_str)}) должна быть кратна длине ключа ({block_len})")
+
+    # 5. ОСНОВНОЙ АЛГОРИТМ ПОДСТАНОВКИ
+    result_blocks = []
+
+    for i in range(0, len(bin_str), block_len):
+        block = bin_str[i : i + block_len]
+
+        if block in s_box:
+            result_blocks.append(s_box[block])
+        else:
+            result_blocks.append(block)
+
+    return "".join(result_blocks)
+
 while True:
     # 1. Вывод меню на экран
     print("\n--- ГЛАВНОЕ МЕНЮ ---")
@@ -78,6 +131,9 @@ while True:
         print("Результат циклического сдвига: " + cyclic_shift(num, count, direction))
     elif choice == "4":
         print("Вы успешно выбрали пункт: Табличные подстановки")
+        num1 = input("Введите число: ")
+        num2 = input("Введите таблицу, где каждая пара разделена пробелом, а а ключ и значение символов \":\": ")
+        print("Результат сложения по модулю 2^(32): " + table_substitution_from_string(num1, num2))
     elif choice == "5":
         print("Выход из программы.")
         break
